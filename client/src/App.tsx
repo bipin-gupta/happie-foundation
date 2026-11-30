@@ -1,9 +1,16 @@
+import { QueryClientProvider } from '@tanstack/react-query'
 import { createBrowserRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { routes } from './routes'
+import { createQueryClient } from './lib/queryClient'
 
 const router = createBrowserRouter(routes)
+const queryClient = createQueryClient()
 
 export default function App() {
-  return <RouterProvider router={router} />
+  return (
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
+  )
 }

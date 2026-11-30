@@ -1,8 +1,6 @@
-import type { RouteObject } from 'react-router'
+import type { ComponentType } from 'react'
+import { Navigate, type RouteObject } from 'react-router'
 import { PublicLayout } from './layouts/PublicLayout'
-import { AdminLayout } from './layouts/AdminLayout'
-import { AdminRoot } from './layouts/AdminRoot'
-import { ProtectedRoute } from './components/ProtectedRoute'
 import HomePage from './pages/HomePage'
 import AboutPage from './pages/AboutPage'
 import EventsPage from './pages/EventsPage'
@@ -13,8 +11,14 @@ import GalleryPage from './pages/GalleryPage'
 import ContactPage from './pages/ContactPage'
 import PrivacyPage from './pages/PrivacyPage'
 import NotFoundPage from './pages/NotFoundPage'
-import LoginPage from './pages/admin/LoginPage'
-import DashboardPage from './pages/admin/DashboardPage'
+
+/**
+ * Admin screens are code-split: each loads on first visit, so public visitors
+ * never download the admin UI or its form libraries.
+ */
+const lazyDefault = (load: () => Promise<{ default: ComponentType }>) => async () => ({
+  Component: (await load()).default,
+})
 
 /** Shared by the browser router (App) and the memory router in tests. */
 export const routes: RouteObject[] = [
@@ -35,15 +39,25 @@ export const routes: RouteObject[] = [
   },
   {
     path: 'admin',
-    element: <AdminRoot />,
+    lazy: async () => ({ Component: (await import('./layouts/AdminRoot')).AdminRoot }),
     children: [
-      { path: 'login', element: <LoginPage /> },
+      { path: 'login', lazy: lazyDefault(() => import('./pages/admin/LoginPage')) },
       {
-        element: <ProtectedRoute />,
+        lazy: async () => ({ Component: (await import('./components/ProtectedRoute')).ProtectedRoute }),
         children: [
           {
-            element: <AdminLayout />,
-            children: [{ index: true, element: <DashboardPage /> }],
+            lazy: async () => ({ Component: (await import('./layouts/AdminLayout')).AdminLayout }),
+            children: [
+              { index: true, lazy: lazyDefault(() => import('./pages/admin/DashboardPage')) },
+              { path: 'events', lazy: lazyDefault(() => import('./pages/admin/events/EventsListPage')) },
+              { path: 'events/new', lazy: lazyDefault(() => import('./pages/admin/events/EventEditPage')) },
+              { path: 'events/:id', lazy: lazyDefault(() => import('./pages/admin/events/EventEditPage')) },
+              { path: 'gallery', lazy: lazyDefault(() => import('./pages/admin/gallery/GalleryPage')) },
+              { path: 'pages', element: <Navigate to="/admin/pages/home" replace /> },
+              { path: 'pages/:key', lazy: lazyDefault(() => import('./pages/admin/pages/PagesEditorPage')) },
+              { path: 'faqs', lazy: lazyDefault(() => import('./pages/admin/faqs/FaqsPage')) },
+              { path: 'settings', lazy: lazyDefault(() => import('./pages/admin/settings/SettingsPage')) },
+            ],
           },
         ],
       },

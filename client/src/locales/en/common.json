@@ -84,12 +84,24 @@
     "title": "Admin",
     "nav": {
       "label": "Admin navigation",
-      "dashboard": "Dashboard"
+      "dashboard": "Dashboard",
+      "menu": "Menu",
+      "events": "Events",
+      "gallery": "Gallery",
+      "pages": "Pages",
+      "faqs": "FAQs",
+      "settings": "Settings"
     },
     "viewSite": "View site",
     "dashboard": {
       "title": "Dashboard",
-      "intro": "[PLACEHOLDER: summary of donations, volunteers and enquiries]"
+      "intro": "An overview of the website's content.",
+      "events": "Events",
+      "eventsDetail": "{{published}} published · {{draft}} draft · {{upcoming}} upcoming",
+      "gallery": "Gallery images",
+      "faqs": "FAQs",
+      "publishedCount_one": "{{count}} published",
+      "publishedCount_other": "{{count}} published"
     },
     "login": {
       "title": "Admin sign in",
@@ -111,6 +123,211 @@
     "logout": "Log out",
     "auth": {
       "checking": "Checking your session…"
+    },
+    "common": {
+      "dismiss": "Dismiss",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving…",
+      "edit": "Edit",
+      "delete": "Delete",
+      "status": "Status",
+      "loading": "Loading…",
+      "loadError": "We couldn't load this. Please try again.",
+      "retry": "Try again",
+      "saveError": "Couldn't save your changes. Please try again.",
+      "deleteError": "Couldn't delete. Please try again.",
+      "otherLanguages": "Other languages (optional)",
+      "languageHi": "Hindi (हिन्दी)",
+      "languageMr": "Marathi (मराठी)",
+      "moveUp": "Move {{label}} up",
+      "moveDown": "Move {{label}} down",
+      "pagination": "Pagination",
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {{page}} of {{total}}"
+    },
+    "status": {
+      "draft": "Draft",
+      "published": "Published"
+    },
+    "validation": {
+      "englishRequired": "English text is required.",
+      "tooLong": "Must be {{max}} characters or fewer."
+    },
+    "upload": {
+      "choose": "Choose image",
+      "replace": "Replace image",
+      "remove": "Remove",
+      "uploading": "Uploading…",
+      "none": "No image yet",
+      "previewAlt": "{{label}} preview",
+      "hint": "JPEG, PNG or WebP, up to 5 MB.",
+      "wrongType": "Please choose a JPEG, PNG or WebP image.",
+      "tooLarge": "This image is larger than 5 MB.",
+      "failed": "The upload failed. Please try again.",
+      "done_one": "{{count}} image uploaded.",
+      "done_other": "{{count}} images uploaded.",
+      "someFailed_one": "{{count}} image couldn't be uploaded.",
+      "someFailed_other": "{{count}} images couldn't be uploaded."
+    },
+    "events": {
+      "title": "Events",
+      "new": "New event",
+      "newTitle": "New event",
+      "editTitle": "Edit event",
+      "newHint": "Save the event first, then add images.",
+      "slugLabel": "Web address: /events/{{slug}}",
+      "filterLabel": "Filter events",
+      "filterAll": "All",
+      "filterDraft": "Drafts",
+      "filterPublished": "Published",
+      "empty": "No events yet.",
+      "publish": "Publish",
+      "unpublish": "Unpublish",
+      "published": "Published. It's now visible on the website.",
+      "unpublished": "Unpublished. It's hidden from the website.",
+      "deleted": "Event deleted.",
+      "deleteTitle": "Delete this event?",
+      "deleteMessage": "\"{{title}}\" and all of its images will be permanently deleted. This can't be undone.",
+      "saved": "Event saved.",
+      "created": "Event created. You can now add images.",
+      "create": "Create event",
+      "saveFirst": "Save your changes first",
+      "backToList": "Back to events",
+      "timezoneHint": "Your local time (shown to visitors in IST).",
+      "imagesAfterCreate": "Images can be added after the event is created.",
+      "fields": {
+        "title": "Title",
+        "description": "Description",
+        "startsAt": "Starts",
+        "endsAt": "Ends (optional)",
+        "location": "Location (optional)",
+        "cover": "Cover image",
+        "gallery": "Photos ({{count}}/{{max}})"
+      },
+      "errors": {
+        "startRequired": "Choose a start date and time.",
+        "endBeforeStart": "The end must be after the start."
+      },
+      "addPhotos": "Add photos",
+      "noPhotos": "No photos yet.",
+      "photoAlt": "Event photo {{n}}",
+      "removePhoto": "Remove photo {{n}}",
+      "galleryLimit": "An event can have at most {{max}} photos; extra files were skipped.",
+      "removeImageTitle": "Remove this image?",
+      "removeImageMessage": "The image will be permanently deleted. This can't be undone.",
+      "imageRemoved": "Image removed.",
+      "coverSaved": "Cover image saved."
+    },
+    "gallery": {
+      "title": "Gallery",
+      "intro": "Photos shown on the public Gallery page, in this order.",
+      "upload": "Upload photos",
+      "uploadingProgress": "Uploading {{done}} of {{total}}…",
+      "empty": "No photos yet. Upload some to get started.",
+      "saved": "Photo updated.",
+      "deleted": "Photo deleted.",
+      "deleteTitle": "Delete this photo?",
+      "deleteMessage": "\"{{title}}\" will be permanently deleted. This can't be undone.",
+      "noEvent": "Not linked to an event",
+      "fields": {
+        "title": "Title",
+        "category": "Category (optional)",
+        "event": "Linked event"
+      }
+    },
+    "pages": {
+      "title": "Pages",
+      "intro": "Edit the text of the Home, About and Privacy pages.",
+      "tabsLabel": "Choose a page",
+      "names": {
+        "home": "Home",
+        "about": "About",
+        "privacy": "Privacy"
+      },
+      "noSections": "This page has no sections yet.",
+      "sectionN": "Section {{n}}",
+      "removeSection": "Remove section",
+      "addSection": "Add section",
+      "save": "Save page",
+      "saved": "Page saved.",
+      "keyHint": "Short id, e.g. \"mission\". Lowercase letters, numbers and hyphens.",
+      "bodyHint": "Plain text. Leave a blank line between paragraphs.",
+      "fields": {
+        "key": "Section id",
+        "heading": "Heading",
+        "body": "Text"
+      },
+      "errors": {
+        "key": "Use lowercase letters, numbers and hyphens only.",
+        "duplicateKey": "Each section needs a different id."
+      }
+    },
+    "faqs": {
+      "title": "FAQs",
+      "new": "Add FAQ",
+      "editLabel": "Edit FAQ",
+      "empty": "No FAQs yet.",
+      "saved": "FAQ saved.",
+      "created": "FAQ added.",
+      "deleted": "FAQ deleted.",
+      "deleteTitle": "Delete this FAQ?",
+      "deleteMessage": "\"{{question}}\" will be permanently deleted. This can't be undone.",
+      "fields": {
+        "question": "Question",
+        "answer": "Answer"
+      }
+    },
+    "settings": {
+      "title": "Settings",
+      "intro": "Donation details, contact details and social links.",
+      "donationSection": "Donations",
+      "bankSection": "Bank details",
+      "contactSection": "Contact details",
+      "socialSection": "Social links",
+      "publicNote": "Shown publicly on the website.",
+      "internalNote": "Internal only: never shown on the website.",
+      "upiHint": "Use the foundation's merchant UPI ID, e.g. name@bank.",
+      "fcraHint": "If unticked, the Donate page says donations are accepted from Indian citizens and residents only.",
+      "qrHint": "The foundation's official UPI QR code.",
+      "qrSaved": "QR code saved.",
+      "removeQrTitle": "Remove the QR code?",
+      "removeQrMessage": "The Donate page will no longer show a QR code.",
+      "addSocial": "Add link",
+      "save": "Save settings",
+      "saved": "Settings saved.",
+      "fields": {
+        "upiId": "UPI ID",
+        "payeeName": "Payee name",
+        "fcraRegistered": "Registered under FCRA",
+        "donationNotice": "Donation notice",
+        "qrImage": "UPI QR code",
+        "accountName": "Account name",
+        "accountNumber": "Account number",
+        "ifsc": "IFSC code",
+        "bankName": "Bank name",
+        "email": "Email",
+        "phone": "Phone",
+        "address": "Address",
+        "platform": "Platform",
+        "url": "Link"
+      },
+      "platforms": {
+        "facebook": "Facebook",
+        "instagram": "Instagram",
+        "youtube": "YouTube",
+        "x": "X",
+        "linkedin": "LinkedIn"
+      },
+      "errors": {
+        "upi": "Enter a UPI ID like name@bank.",
+        "accountNumber": "Use 6–20 digits.",
+        "ifsc": "Enter an IFSC code like ABCD0123456.",
+        "email": "Enter a valid email address.",
+        "url": "Links must start with https://",
+        "duplicatePlatform": "Only one link per platform."
+      }
     }
   },
   "health": {

@@ -1,6 +1,6 @@
 import { vi } from 'vitest'
 
-type Handler = (init: RequestInit | undefined) => Response | Promise<Response>
+type Handler = (init: RequestInit | undefined, url: string) => Response | Promise<Response>
 /** Keys look like "GET /api/v1/auth/me". */
 export type ApiHandlers = Record<string, Handler>
 
@@ -25,9 +25,11 @@ const DEFAULT_HANDLERS: ApiHandlers = {
 export function mockApi(handlers: ApiHandlers = {}) {
   const all = { ...DEFAULT_HANDLERS, ...handlers }
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-    const key = `${init?.method ?? 'GET'} ${String(input)}`
-    const handler = all[key]
-    return handler ? handler(init) : apiError(404, 'NOT_FOUND')
+    const url = String(input)
+    const method = init?.method ?? 'GET'
+    // Exact match first, then the same path without its query string.
+    const handler = all[`${method} ${url}`] ?? all[`${method} ${url.split('?')[0]}`]
+    return handler ? handler(init, url) : apiError(404, 'NOT_FOUND')
   })
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
@@ -38,6 +40,17 @@ export function mockSignedIn(handlers: ApiHandlers = {}) {
   return mockApi({ 'GET /api/v1/auth/me': () => json({ data: ADMIN }), ...handlers })
 }
 
+/** Calls made to METHOD url (query string ignored unless included in `url`). */
 export function callsTo(fetchMock: ReturnType<typeof mockApi>, method: string, url: string) {
-  return fetchMock.mock.calls.filter(([input, init]) => String(input) === url && (init?.method ?? 'GET') === method)
+  return fetchMock.mock.calls.filter(([input, init]) => {
+    const called = String(input)
+    const matches = url.includes('?') ? called === url : called.split('?')[0] === url
+    return matches && (init?.method ?? 'GET') === method
+  })
+}
+
+/** Parsed JSON body of the nth call to METHOD url. */
+export function jsonBody(fetchMock: ReturnType<typeof mockApi>, method: string, url: string, n = 0): unknown {
+  const call = callsTo(fetchMock, method, url)[n]
+  return call ? JSON.parse(call[1]!.body as string) : undefined
 }

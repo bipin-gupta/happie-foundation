@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import * as authService from '../services/auth'
+import { UNAUTHORIZED_EVENT } from '../lib/queryClient'
 import type { AdminUser } from '../types/api'
 import { AuthContext, type AuthContextValue, type AuthStatus } from './authContext'
 
@@ -14,6 +16,14 @@ interface AuthState {
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({ status: 'loading', admin: null })
+  const queryClient = useQueryClient()
+
+  // Any 401 from an admin request (e.g. the 8h session ended) signs the UI out.
+  useEffect(() => {
+    const onUnauthorized = () => setState({ status: 'unauthenticated', admin: null })
+    window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized)
+    return () => window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized)
+  }, [])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -36,10 +46,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await authService.logout()
     } finally {
-      // Even if the request fails, forget the admin locally.
+      // Even if the request fails, forget the admin locally and drop cached
+      // admin data (donor details etc. shouldn't linger in memory).
       setState({ status: 'unauthenticated', admin: null })
+      queryClient.removeQueries({ queryKey: ['admin'] })
     }
-  }, [])
+  }, [queryClient])
 
   const value = useMemo<AuthContextValue>(() => ({ ...state, login, logout }), [state, login, logout])
 

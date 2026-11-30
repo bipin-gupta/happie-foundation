@@ -5,11 +5,23 @@ import { cn } from '../components/ui/cn'
 import { Button } from '../components/ui/Button'
 import { useAuth } from '../hooks/useAuth'
 
+const ADMIN_NAV = [
+  { to: '/admin', key: 'admin.nav.dashboard', end: true },
+  { to: '/admin/events', key: 'admin.nav.events', end: false },
+  { to: '/admin/gallery', key: 'admin.nav.gallery', end: false },
+  { to: '/admin/pages', key: 'admin.nav.pages', end: false },
+  { to: '/admin/faqs', key: 'admin.nav.faqs', end: false },
+  { to: '/admin/settings', key: 'admin.nav.settings', end: false },
+] as const
+
+const ADMIN_NAV_ID = 'admin-nav'
+
 export function AdminLayout() {
   const { t } = useTranslation()
   const { admin, logout } = useAuth()
   const navigate = useNavigate()
   const [loggingOut, setLoggingOut] = useState(false)
+  const [navOpen, setNavOpen] = useState(false)
 
   async function handleLogout() {
     setLoggingOut(true)
@@ -22,30 +34,47 @@ export function AdminLayout() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-surface-muted md:flex-row">
-      <aside className="border-b border-line bg-brand-800 text-white md:w-60 md:shrink-0 md:border-r md:border-b-0">
-        <div className="px-4 py-4 text-lg font-bold">{t('app.name')}</div>
-        <nav aria-label={t('admin.nav.label')} className="flex gap-1 px-2 pb-3 md:flex-col">
-          <NavLink
-            to="/admin"
-            end
-            className={({ isActive }) =>
-              cn('rounded-md px-3 py-2 text-sm', isActive ? 'bg-white/15 font-medium' : 'hover:bg-white/10')
-            }
+      <aside className="bg-brand-800 text-white md:w-60 md:shrink-0">
+        <div className="flex items-center justify-between px-4 py-3 md:py-4">
+          <span className="text-lg font-bold">{t('app.name')}</span>
+          <button
+            type="button"
+            className="rounded-md px-3 py-1.5 text-sm hover:bg-white/10 md:hidden"
+            aria-expanded={navOpen}
+            aria-controls={ADMIN_NAV_ID}
+            onClick={() => setNavOpen((open) => !open)}
           >
-            {t('admin.nav.dashboard')}
-          </NavLink>
+            {navOpen ? t('nav.closeMenu') : t('admin.nav.menu')}
+          </button>
+        </div>
+        {/* Collapsible on phones, always visible from md up. */}
+        <nav
+          id={ADMIN_NAV_ID}
+          aria-label={t('admin.nav.label')}
+          className={cn('flex-col gap-1 px-2 pb-3 md:flex', navOpen ? 'flex' : 'hidden')}
+        >
+          {ADMIN_NAV.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              onClick={() => setNavOpen(false)}
+              className={({ isActive }) =>
+                cn('rounded-md px-3 py-2 text-sm', isActive ? 'bg-white/15 font-medium' : 'hover:bg-white/10')
+              }
+            >
+              {t(item.key)}
+            </NavLink>
+          ))}
         </nav>
       </aside>
 
-      <div className="flex flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 items-center justify-between gap-3 border-b border-line bg-surface px-4 sm:px-6">
-          <span className="font-semibold">{t('admin.title')}</span>
-          <div className="flex items-center gap-3">
-            {admin && (
-              <span className="hidden text-sm text-ink-muted sm:inline">
-                {t('admin.signedInAs', { email: admin.email })}
-              </span>
-            )}
+          <span className="truncate text-sm text-ink-muted">
+            {admin && t('admin.signedInAs', { email: admin.email })}
+          </span>
+          <div className="flex shrink-0 items-center gap-3">
             <Link to="/" className="text-sm text-brand-700 hover:underline">
               {t('admin.viewSite')}
             </Link>
