@@ -1,3 +1,4 @@
+import type { Request } from 'express';
 import type { Types } from 'mongoose';
 import { AuditLogModel } from './audit.model.js';
 
@@ -7,6 +8,27 @@ export const AUDIT_ACTIONS = {
   logout: 'auth.logout',
   adminCreated: 'admin.created',
   passwordReset: 'admin.password.reset',
+  // Content management (M4)
+  eventCreate: 'event.create',
+  eventUpdate: 'event.update',
+  eventDelete: 'event.delete',
+  eventStatus: 'event.status',
+  eventCoverUpload: 'event.cover.upload',
+  eventCoverRemove: 'event.cover.remove',
+  eventGalleryAdd: 'event.gallery.add',
+  eventGalleryRemove: 'event.gallery.remove',
+  galleryCreate: 'gallery.create',
+  galleryUpdate: 'gallery.update',
+  galleryDelete: 'gallery.delete',
+  galleryReorder: 'gallery.reorder',
+  pageUpdate: 'page.update',
+  faqCreate: 'faq.create',
+  faqUpdate: 'faq.update',
+  faqDelete: 'faq.delete',
+  faqReorder: 'faq.reorder',
+  settingsUpdate: 'settings.update',
+  settingsQrUpload: 'settings.qr.upload',
+  settingsQrRemove: 'settings.qr.remove',
 } as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[keyof typeof AUDIT_ACTIONS];
 
@@ -34,4 +56,19 @@ export async function recordAudit(entry: AuditEntry): Promise<void> {
   } catch (error) {
     console.error('[audit] failed to write audit log:', entry.action, error);
   }
+}
+
+/**
+ * Audit helper for admin routes: fills in the signed-in admin and IP.
+ * Metadata should hold field names and ids, never values like bank details.
+ */
+export function auditAdmin(
+  req: Request,
+  entry: Omit<AuditEntry, 'adminId'>,
+): Promise<void> {
+  return recordAudit({
+    ...entry,
+    adminId: req.admin?.id ?? null,
+    metadata: { ...entry.metadata, ip: req.ip },
+  });
 }

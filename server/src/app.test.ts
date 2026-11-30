@@ -44,6 +44,31 @@ describe('error handler', () => {
   });
 });
 
+describe('error handler: database errors', () => {
+  async function appThrowing(error: unknown) {
+    const { errorHandler } = await import('./middleware/errorHandler.js');
+    const app = express();
+    app.get('/x', () => {
+      throw error;
+    });
+    app.use(errorHandler);
+    return app;
+  }
+
+  it('never attaches a stack to an expected AppError, even a 5xx', async () => {
+    const { AppError } = await import('./utils/AppError.js');
+    const res = await request(await appThrowing(new AppError(503, 'UPLOADS_NOT_CONFIGURED', 'Not configured'))).get('/x');
+    expect(res.status).toBe(503);
+    expect(res.body).toEqual({ error: { code: 'UPLOADS_NOT_CONFIGURED', message: 'Not configured' } });
+  });
+
+  it('maps a duplicate key error to 409 CONFLICT', async () => {
+    const res = await request(await appThrowing(Object.assign(new Error('E11000'), { code: 11000 }))).get('/x');
+    expect(res.status).toBe(409);
+    expect(res.body.error).toEqual({ code: 'CONFLICT', message: 'A record with this value already exists' });
+  });
+});
+
 describe('error handler in production', () => {
   afterEach(() => {
     vi.unstubAllEnvs();

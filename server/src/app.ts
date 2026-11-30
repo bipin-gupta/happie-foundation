@@ -22,6 +22,8 @@ export function createApp({ trustProxy = config.trustProxy }: AppOptions = {}): 
 
   app.use(helmet());
   app.use(cors({ origin: [...config.clientOrigins], credentials: true }));
+  // Admin content (e.g. a long privacy policy in three languages) can exceed the public limit.
+  app.use('/api/v1/admin', express.json({ limit: '1mb' }));
   app.use(express.json({ limit: '100kb' }));
   app.use('/api/v1', createSessionMiddleware());
 

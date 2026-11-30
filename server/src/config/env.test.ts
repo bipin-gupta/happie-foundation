@@ -17,6 +17,7 @@ describe('loadConfig', () => {
       clientOrigins: ['http://localhost:5173'],
       sessionSecret: 'x'.repeat(32),
       trustProxy: false,
+      cloudinary: null,
     });
   });
 
@@ -52,6 +53,18 @@ describe('loadConfig', () => {
     ['10.0.0.1, 10.0.0.0/8', ['10.0.0.1', '10.0.0.0/8']],
   ])('parses TRUST_PROXY=%j', (value, expected) => {
     expect(loadConfig({ ...base, TRUST_PROXY: value }).trustProxy).toEqual(expected);
+  });
+
+  it('makes Cloudinary optional in development but all-or-nothing', () => {
+    expect(loadConfig(base).cloudinary).toBeNull();
+    expect(() => loadConfig({ ...base, CLOUDINARY_CLOUD_NAME: 'x' })).toThrow(/CLOUDINARY_API_KEY: set all three/);
+    expect(
+      loadConfig({ ...base, CLOUDINARY_CLOUD_NAME: 'c', CLOUDINARY_API_KEY: 'k', CLOUDINARY_API_SECRET: 's' }).cloudinary,
+    ).toEqual({ cloudName: 'c', apiKey: 'k', apiSecret: 's' });
+  });
+
+  it('requires Cloudinary in production', () => {
+    expect(() => loadConfig({ ...base, NODE_ENV: 'production' })).toThrow(/CLOUDINARY_CLOUD_NAME: is required in production/);
   });
 
   it('rejects TRUST_PROXY=true because it allows IP spoofing', () => {

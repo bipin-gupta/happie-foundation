@@ -34,6 +34,14 @@ Validation errors also include `details`:
 | `INVALID_JSON` | 400 | malformed JSON body |
 | `INVALID_CREDENTIALS` | 401 | login failed (the same response whatever the reason) |
 | `UNAUTHENTICATED` | 401 | admin endpoint called without a valid session |
+| `CROSS_SITE_REQUEST` | 403 | admin/auth mutation with a foreign `Origin` (or `Sec-Fetch-Site: cross-site`) |
+| `GALLERY_FULL` | 409 | event already has 10 gallery images |
+| `CONFLICT` | 409 | unique value already taken |
+| `FILE_TOO_LARGE` | 413 | upload over 5 MB |
+| `INVALID_FILE_TYPE` | 400 | upload isn't a real JPEG, PNG or WebP (checked from the file's bytes) |
+| `FILE_REQUIRED` | 400 | upload endpoint called without an `image` file |
+| `UPLOAD_FAILED` | 502 | Cloudinary rejected or failed the upload |
+| `UPLOADS_NOT_CONFIGURED` | 503 | Cloudinary env vars not set (development only) |
 | `NOT_FOUND` | 404 | unknown route, or the resource doesn't exist or isn't published |
 | `PAYLOAD_TOO_LARGE` | 413 | body over 100 kb |
 | `RATE_LIMITED` | 429 | too many requests (on routes that use the limiter) |
@@ -228,6 +236,52 @@ Destroys the session and clears the cookie. **204**, with or without a session.
 - **200:** the same `data` shape as login.
 - **401 `UNAUTHENTICATED`:** no session, or the session expired (8h), the account was disabled, or the password was reset after the session started.
 
+## Admin content management
+
+All under `/api/v1/admin`:
+- **Every endpoint requires an admin session.** Without one it returns 401 `UNAUTHENTICATED`.
+- **Mutations (POST/PUT/PATCH/DELETE) must come from `CLIENT_ORIGIN`.** Otherwise they return 403 `CROSS_SITE_REQUEST`.
+- **Every mutation is audit-logged.** Entries record field names and ids, never values.
+
+**Admin responses differ from public ones.** Translatable fields come back as `{ en, hi, mr }` (blanks as `""`), and images include `publicId`.
+
+**Uploads** use `multipart/form-data` with the file in the `image` field: JPEG, PNG or WebP, max 5 MB, type checked from the file's bytes. Images are stored as public Cloudinary assets under `happie/<events|gallery|settings>`, resized to at most 2000px.
+
+**Deleting or replacing an image** removes the old Cloudinary asset *after* the database change is saved. A failed Cloudinary delete doesn't fail the request; it's recorded in the audit entry as `failedAssetDeletes`.
+
+**Reorder** endpoints take the **complete** list of ids in the new order: `{ "ids": ["…", "…"] }`.
+
+| Method & path | Body | Notes |
+|---|---|---|
+| `GET /admin/stats` | | `{ events: { total, published, draft, upcoming }, gallery: { total, published }, faqs: { total, published } }` |
+| `GET /admin/events?status=&page=&limit=` | | all statuses, newest `startsAt` first, paginated |
+| `GET /admin/events/:id` | | |
+| `POST /admin/events` | `{ title, description, startsAt, endsAt?, location?, status? }` | 201. Dates are ISO 8601 with offset. New events default to `draft`. |
+| `PATCH /admin/events/:id` | any subset of the above | the slug can't be changed |
+| `PATCH /admin/events/:id/status` | `{ status: "draft" \| "published" }` | |
+| `DELETE /admin/events/:id` | | 204. Deletes its cover and gallery assets; unlinks gallery photos. |
+| `PUT /admin/events/:id/cover` | multipart `image` | replaces (and deletes) any previous cover |
+| `DELETE /admin/events/:id/cover` | | |
+| `POST /admin/events/:id/gallery` | multipart `image` | 201. Max 10 per event (409 `GALLERY_FULL`). |
+| `DELETE /admin/events/:id/gallery/:publicId` | | `publicId` URL-encoded (it contains `/`) |
+| `GET /admin/gallery` | | all items by `displayOrder` |
+| `POST /admin/gallery` | multipart `image` + optional `data` (JSON string: `{ title?, category?, eventId?, status? }`) | 201. Title defaults to the file name. Added at the end. |
+| `PATCH /admin/gallery/:id` | `{ title?, category?, eventId?, status? }` | |
+| `DELETE /admin/gallery/:id` | | 204. Deletes the asset. |
+| `PUT /admin/gallery/order` | `{ ids }` | |
+| `GET /admin/pages` | | `[{ key, status, sections, updatedAt }]` for home, about, privacy |
+| `GET /admin/pages/:key` | | an empty draft if not created yet |
+| `PUT /admin/pages/:key` | `{ sections: [{ key, heading, body }], status }` | Body is plain text, paragraphs separated by blank lines. Up to 30 sections, unique kebab-case keys. |
+| `GET /admin/faqs` | | |
+| `POST /admin/faqs` | `{ question, answer, status? }` | 201. Defaults to `draft`. |
+| `PATCH /admin/faqs/:id` | any subset | |
+| `DELETE /admin/faqs/:id` | | 204 |
+| `PUT /admin/faqs/order` | `{ ids }` | |
+| `GET /admin/settings` | | full settings, including `bankDetails`. Empty defaults before the first save. |
+| `PUT /admin/settings` | `{ upiId, payeeName, bankDetails, fcraRegistered, donationNotice, socialLinks, contactDetails }` (all keys required, values may be `null`) | `upiId` must look like `name@bank`; IFSC like `ABCD0123456`; account number 6–20 digits; social links `https://`, one per platform |
+| `PUT /admin/settings/qr` | multipart `image` | |
+| `DELETE /admin/settings/qr` | | |
+
 ---
 
-*Not yet implemented: admin content management endpoints (M4), and form submissions for donations, volunteers and contact (M5).*
+*Not yet implemented: donation, volunteer and contact form submissions (M5), and form submissions for donations, volunteers and contact (M5).*

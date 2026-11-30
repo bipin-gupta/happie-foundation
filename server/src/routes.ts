@@ -6,6 +6,8 @@ import { pagesRouter } from './modules/pages/pages.routes.js';
 import { faqsRouter } from './modules/faqs/faqs.routes.js';
 import { settingsRouter } from './modules/settings/settings.routes.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
+import { createAdminRouter } from './modules/admin/admin.routes.js';
+import { requireSameOrigin } from './middleware/requireSameOrigin.js';
 
 export function createApiRouter(): Router {
   const apiRouter = Router();
@@ -16,7 +18,8 @@ export function createApiRouter(): Router {
   apiRouter.use('/pages', pagesRouter);
   apiRouter.use('/faqs', faqsRouter);
   apiRouter.use('/settings', settingsRouter);
-  apiRouter.use('/auth', createAuthRouter());
+  apiRouter.use('/auth', requireSameOrigin, createAuthRouter());
+  apiRouter.use('/admin', createAdminRouter());
 
   return apiRouter;
 }

@@ -17,6 +17,7 @@ You need Node.js 22.22 or newer and a MongoDB Atlas database. Add your IP to the
 cd server
 npm install
 cp .env.example .env          # then fill in MONGODB_URI, SESSION_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD
+                              # (and CLOUDINARY_* to enable image uploads)
 npm run seed:admin            # creates the Super Administrator (once)
 npm run seed:content          # optional: placeholder content for development
 npm run dev                   # http://localhost:8080

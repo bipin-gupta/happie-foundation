@@ -8,10 +8,10 @@ export const SESSION_COOKIE_NAME = 'hf.sid';
 export const SESSION_TTL_MS = 8 * 60 * 60 * 1000; // 8 hours
 
 /**
- * CSRF note: sameSite=lax stops browsers sending this cookie on cross-site
- * POST/PUT/DELETE, and the API only parses JSON bodies (which a plain HTML
- * form on another site cannot send), so state-changing requests can't be
- * forged cross-site without a CSRF token.
+ * CSRF: sameSite=lax stops browsers sending this cookie on cross-site
+ * POST/PUT/PATCH/DELETE. On top of that, requireSameOrigin checks the Origin
+ * header on admin/auth mutations (needed since multipart uploads, unlike JSON,
+ * can be sent by a plain HTML form).
  */
 export function sessionCookieOptions() {
   return {
@@ -22,8 +22,11 @@ export function sessionCookieOptions() {
   };
 }
 
-export function createSessionMiddleware(): RequestHandler {
-  const store = MongoStore.create({
+let store: MongoStore | undefined;
+
+/** One store per process: each store builds its TTL index, so don't create one per app. */
+function getStore(): MongoStore {
+  store ??= MongoStore.create({
     // Reuse Mongoose's connection rather than opening a second one.
     clientPromise: whenConnected(),
     collectionName: 'sessions',
@@ -31,11 +34,14 @@ export function createSessionMiddleware(): RequestHandler {
     autoRemove: 'native', // MongoDB TTL index deletes expired sessions
     stringify: false,
   });
+  return store;
+}
 
+export function createSessionMiddleware(): RequestHandler {
   return session({
     name: SESSION_COOKIE_NAME,
     secret: config.sessionSecret,
-    store,
+    store: getStore(),
     resave: false,
     saveUninitialized: false, // no cookie for anonymous visitors
     rolling: false,
