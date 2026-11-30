@@ -1,0 +1,109 @@
+{
+  "app": {
+    "name": "Happie Foundation",
+    "skipToContent": "Skip to main content"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "about": "About",
+    "events": "Events",
+    "gallery": "Gallery",
+    "volunteer": "Volunteer",
+    "contact": "Contact",
+    "donate": "Donate",
+    "privacy": "Privacy",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "footer": {
+    "about": "[FOUNDATION_SHORT_DESCRIPTION]",
+    "contactHeading": "Contact",
+    "email": "[FOUNDATION_EMAIL]",
+    "phone": "[FOUNDATION_PHONE]",
+    "address": "[FOUNDATION_ADDRESS]",
+    "socialHeading": "Follow us",
+    "social": {
+      "facebook": "Facebook [FOUNDATION_FACEBOOK_URL]",
+      "instagram": "Instagram [FOUNDATION_INSTAGRAM_URL]",
+      "youtube": "YouTube [FOUNDATION_YOUTUBE_URL]"
+    },
+    "linksHeading": "Links",
+    "copyright": "© {{year}} Happie Foundation"
+  },
+  "placeholder": {
+    "content": "[PLACEHOLDER: content to be provided by the foundation]"
+  },
+  "pages": {
+    "home": {
+      "title": "Welcome to Happie Foundation",
+      "intro": "[FOUNDATION_MISSION_STATEMENT]",
+      "donateCta": "Donate",
+      "volunteerCta": "Volunteer with us"
+    },
+    "about": {
+      "title": "About us",
+      "intro": "[FOUNDATION_STORY]"
+    },
+    "events": {
+      "title": "Events",
+      "intro": "[PLACEHOLDER: upcoming and past events will be listed here]"
+    },
+    "eventDetail": {
+      "title": "Event details",
+      "intro": "[PLACEHOLDER: details for event \"{{slug}}\"]",
+      "back": "Back to events"
+    },
+    "donate": {
+      "title": "Donate",
+      "intro": "[PLACEHOLDER: UPI payment details will be loaded from settings]"
+    },
+    "volunteer": {
+      "title": "Volunteer",
+      "intro": "[PLACEHOLDER: volunteer application form]"
+    },
+    "gallery": {
+      "title": "Gallery",
+      "intro": "[PLACEHOLDER: photos from our work]"
+    },
+    "contact": {
+      "title": "Contact us",
+      "intro": "[PLACEHOLDER: contact form and foundation contact details]"
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "intro": "[PLACEHOLDER: privacy notice to be reviewed by the trustees]"
+    },
+    "notFound": {
+      "title": "Page not found",
+      "intro": "The page you are looking for does not exist.",
+      "home": "Go to the home page"
+    }
+  },
+  "admin": {
+    "title": "Admin",
+    "nav": {
+      "label": "Admin navigation",
+      "dashboard": "Dashboard"
+    },
+    "viewSite": "View site",
+    "dashboard": {
+      "title": "Dashboard",
+      "intro": "[PLACEHOLDER: summary of donations, volunteers and enquiries]"
+    },
+    "login": {
+      "title": "Admin sign in",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "notAvailable": "Sign-in is not available yet."
+    }
+  },
+  "health": {
+    "label": "API status (dev only)",
+    "checking": "API: checking…",
+    "ok": "API: ok",
+    "unreachable": "API: unreachable",
+    "db": "DB: {{status}}"
+  }
+}

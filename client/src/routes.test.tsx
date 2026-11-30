@@ -1,0 +1,85 @@
+import { describe, expect, it } from 'vitest'
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { renderRoute } from './test/renderRoute'
+
+const ROUTES: Array<[path: string, heading: string]> = [
+  ['/', 'Welcome to Happie Foundation'],
+  ['/about', 'About us'],
+  ['/events', 'Events'],
+  ['/events/annual-meetup', 'Event details'],
+  ['/donate', 'Donate'],
+  ['/volunteer', 'Volunteer'],
+  ['/gallery', 'Gallery'],
+  ['/contact', 'Contact us'],
+  ['/privacy', 'Privacy policy'],
+  ['/admin/login', 'Admin sign in'],
+  ['/admin', 'Dashboard'],
+  ['/does-not-exist', 'Page not found'],
+]
+
+describe('routes', () => {
+  it.each(ROUTES)('%s renders its page', async (path, heading) => {
+    renderRoute(path)
+    expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument()
+  })
+
+  it('passes the slug to the event detail page', async () => {
+    renderRoute('/events/annual-meetup')
+    expect(await screen.findByText(/annual-meetup/)).toBeInTheDocument()
+  })
+
+  it('wraps public pages in the public layout and admin pages in the admin layout', async () => {
+    const { unmount } = renderRoute('/about')
+    expect(await screen.findByRole('contentinfo')).toBeInTheDocument() // footer
+    unmount()
+
+    renderRoute('/admin')
+    expect(await screen.findByRole('navigation', { name: 'Admin navigation' })).toBeInTheDocument()
+    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument()
+  })
+
+  it('renders the admin login page without the admin sidebar', async () => {
+    renderRoute('/admin/login')
+    await screen.findByRole('heading', { name: 'Admin sign in' })
+    expect(screen.queryByRole('navigation', { name: 'Admin navigation' })).not.toBeInTheDocument()
+  })
+})
+
+describe('header navigation', () => {
+  const NAV: Array<[label: string, path: string, heading: string]> = [
+    ['About', '/about', 'About us'],
+    ['Events', '/events', 'Events'],
+    ['Gallery', '/gallery', 'Gallery'],
+    ['Volunteer', '/volunteer', 'Volunteer'],
+    ['Contact', '/contact', 'Contact us'],
+    ['Donate', '/donate', 'Donate'],
+    ['Home', '/', 'Welcome to Happie Foundation'],
+  ]
+
+  it.each(NAV)('the "%s" link navigates to %s', async (label, path, heading) => {
+    const user = userEvent.setup()
+    const { router } = renderRoute(label === 'Home' ? '/about' : '/')
+
+    const nav = await screen.findByRole('navigation', { name: 'Main navigation' })
+    await user.click(within(nav).getByRole('link', { name: label }))
+
+    expect(router.state.location.pathname).toBe(path)
+    expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument()
+  })
+
+  it('marks the current page link as active', async () => {
+    renderRoute('/gallery')
+    const nav = await screen.findByRole('navigation', { name: 'Main navigation' })
+    expect(within(nav).getByRole('link', { name: 'Gallery' })).toHaveAttribute('aria-current', 'page')
+    expect(within(nav).getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('footer privacy link navigates', async () => {
+    const user = userEvent.setup()
+    const { router } = renderRoute('/')
+    const footer = await screen.findByRole('contentinfo')
+    await user.click(within(footer).getByRole('link', { name: 'Privacy' }))
+    expect(router.state.location.pathname).toBe('/privacy')
+  })
+})

@@ -1,0 +1,34 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens. Each one becomes a CSS variable and a Tailwind utility,
+ * e.g. --color-brand-600 → bg-brand-600 / text-brand-600.
+ *
+ * PLACEHOLDER brand palette: brand identity is an open decision (Blueprint §11).
+ * To rebrand, change only the values in this block.
+ */
+@theme {
+  --color-brand-50: var(--color-teal-50);
+  --color-brand-100: var(--color-teal-100);
+  --color-brand-500: var(--color-teal-500);
+  --color-brand-600: var(--color-teal-600);
+  --color-brand-700: var(--color-teal-700);
+  --color-brand-800: var(--color-teal-800);
+
+  --color-accent-400: var(--color-amber-400);
+  --color-accent-500: var(--color-amber-500);
+
+  --color-surface: var(--color-white);
+  --color-surface-muted: var(--color-slate-50);
+  --color-ink: var(--color-slate-900);
+  --color-ink-muted: var(--color-slate-600);
+  --color-line: var(--color-slate-200);
+
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+}
+
+@layer base {
+  html {
+    @apply bg-surface text-ink antialiased;
+  }
+}

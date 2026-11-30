@@ -37,12 +37,16 @@ I'm Bipin, the developer. You are my pair programmer, not an autonomous agent.
 - Do not build v2 features (WhatsApp, payment gateway, AI chatbot, Hindi/Marathi content) unless the task says so.
 
 ## Commands
-(Client commands to be confirmed after Task 2.)
+Run the server and client in two terminals; the client proxies `/api` to the server.
+
 - Server setup: `cd server && npm install && cp .env.example .env` (then fill in `.env`)
 - Server dev: `cd server && npm run dev` (tsx watch, loads `server/.env`, port 8080)
 - Server tests: `cd server && npm test` (`npm run test:watch` for watch mode; no DB needed)
 - Server typecheck: `cd server && npm run typecheck`
 - Server build / start: `cd server && npm run build && npm start` (runs `dist/server.js`; env vars must already be set, `.env` isn't loaded)
 - Health check: `curl http://localhost:8080/api/v1/health`
-- Client dev: `cd client && npm run dev`
-- Client tests: `cd client && npm test`
+- Client setup: `cd client && npm install` (optional: `cp .env.example .env.local` to change the proxy target)
+- Client dev: `cd client && npm run dev` (http://localhost:5173, strict port; proxies `/api` → `API_PROXY_TARGET`, default `http://localhost:8080`)
+- Client tests: `cd client && npm test` (`npm run test:watch` for watch mode; fetch is mocked)
+- Client typecheck / lint: `cd client && npm run typecheck` / `npm run lint` (oxlint)
+- Client build / preview: `cd client && npm run build && npm run preview`
