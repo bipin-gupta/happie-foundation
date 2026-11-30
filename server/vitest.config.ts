@@ -4,6 +4,9 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],
+    globalSetup: ['./src/test/globalSetup.ts'],
+    // First run downloads a MongoDB binary for mongodb-memory-server.
+    hookTimeout: 60_000,
     // Tests never read a real .env; they get safe dummy values here.
     env: {
       NODE_ENV: 'test',
