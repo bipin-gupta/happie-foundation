@@ -1,10 +1,24 @@
-import { Link, NavLink, Outlet } from 'react-router'
+import { useState } from 'react'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { cn } from '../components/ui/cn'
+import { Button } from '../components/ui/Button'
+import { useAuth } from '../hooks/useAuth'
 
-// TODO(M3): protect with a session check once admin auth exists.
 export function AdminLayout() {
   const { t } = useTranslation()
+  const { admin, logout } = useAuth()
+  const navigate = useNavigate()
+  const [loggingOut, setLoggingOut] = useState(false)
+
+  async function handleLogout() {
+    setLoggingOut(true)
+    try {
+      await logout()
+    } finally {
+      navigate('/admin/login', { replace: true })
+    }
+  }
 
   return (
     <div className="flex min-h-dvh flex-col bg-surface-muted md:flex-row">
@@ -24,11 +38,21 @@ export function AdminLayout() {
       </aside>
 
       <div className="flex flex-1 flex-col">
-        <header className="flex h-14 items-center justify-between border-b border-line bg-surface px-4 sm:px-6">
+        <header className="flex h-14 items-center justify-between gap-3 border-b border-line bg-surface px-4 sm:px-6">
           <span className="font-semibold">{t('admin.title')}</span>
-          <Link to="/" className="text-sm text-brand-700 hover:underline">
-            {t('admin.viewSite')}
-          </Link>
+          <div className="flex items-center gap-3">
+            {admin && (
+              <span className="hidden text-sm text-ink-muted sm:inline">
+                {t('admin.signedInAs', { email: admin.email })}
+              </span>
+            )}
+            <Link to="/" className="text-sm text-brand-700 hover:underline">
+              {t('admin.viewSite')}
+            </Link>
+            <Button variant="secondary" size="sm" onClick={handleLogout} disabled={loggingOut}>
+              {t('admin.logout')}
+            </Button>
+          </div>
         </header>
         <main className="flex-1 p-4 sm:p-6">
           <Outlet />

@@ -12,6 +12,7 @@ export default defineConfig({
       NODE_ENV: 'test',
       MONGODB_URI: 'mongodb://127.0.0.1:27017/happie-test',
       CLIENT_ORIGIN: 'http://localhost:5173',
+      SESSION_SECRET: 'test-session-secret-that-is-long-enough-123',
     },
   },
 });

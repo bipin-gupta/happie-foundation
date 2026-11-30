@@ -29,6 +29,11 @@ describe('api', () => {
     expect(new Headers(init.headers).get('Content-Type')).toBe('application/json')
   })
 
+  it('returns undefined for 204 No Content', async () => {
+    mockFetch(new Response(null, { status: 204 }))
+    await expect(api.post('/auth/logout')).resolves.toBeUndefined()
+  })
+
   it('throws ApiError with the server error code and message', async () => {
     mockFetch(Response.json({ error: { code: 'VALIDATION_ERROR', message: 'Bad input' } }, { status: 400 }))
 

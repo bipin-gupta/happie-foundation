@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderRoute } from './test/renderRoute'
+import { mockSignedIn } from './test/mockApi'
 
 const ROUTES: Array<[path: string, heading: string]> = [
   ['/', 'Welcome to Happie Foundation'],
@@ -14,7 +15,6 @@ const ROUTES: Array<[path: string, heading: string]> = [
   ['/contact', 'Contact us'],
   ['/privacy', 'Privacy policy'],
   ['/admin/login', 'Admin sign in'],
-  ['/admin', 'Dashboard'],
   ['/does-not-exist', 'Page not found'],
 ]
 
@@ -34,9 +34,23 @@ describe('routes', () => {
     expect(await screen.findByRole('contentinfo')).toBeInTheDocument() // footer
     unmount()
 
+    mockSignedIn()
     renderRoute('/admin')
     expect(await screen.findByRole('navigation', { name: 'Admin navigation' })).toBeInTheDocument()
     expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument()
+  })
+
+  it('/admin renders the dashboard when signed in', async () => {
+    mockSignedIn()
+    renderRoute('/admin')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument()
+  })
+
+  it('does not call /auth/me on public pages', async () => {
+    renderRoute('/about')
+    await screen.findByRole('heading', { name: 'About us' })
+    const urls = vi.mocked(fetch).mock.calls.map(([input]) => String(input))
+    expect(urls).not.toContain('/api/v1/auth/me')
   })
 
   it('renders the admin login page without the admin sidebar', async () => {

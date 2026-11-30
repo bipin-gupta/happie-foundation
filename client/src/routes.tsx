@@ -1,6 +1,8 @@
 import type { RouteObject } from 'react-router'
 import { PublicLayout } from './layouts/PublicLayout'
 import { AdminLayout } from './layouts/AdminLayout'
+import { AdminRoot } from './layouts/AdminRoot'
+import { ProtectedRoute } from './components/ProtectedRoute'
 import HomePage from './pages/HomePage'
 import AboutPage from './pages/AboutPage'
 import EventsPage from './pages/EventsPage'
@@ -31,10 +33,20 @@ export const routes: RouteObject[] = [
       { path: '*', element: <NotFoundPage /> },
     ],
   },
-  { path: 'admin/login', element: <LoginPage /> },
   {
     path: 'admin',
-    element: <AdminLayout />,
-    children: [{ index: true, element: <DashboardPage /> }],
+    element: <AdminRoot />,
+    children: [
+      { path: 'login', element: <LoginPage /> },
+      {
+        element: <ProtectedRoute />,
+        children: [
+          {
+            element: <AdminLayout />,
+            children: [{ index: true, element: <DashboardPage /> }],
+          },
+        ],
+      },
+    ],
   },
 ]

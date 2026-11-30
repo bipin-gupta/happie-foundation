@@ -32,6 +32,8 @@ Validation errors also include `details`:
 |---|---|---|
 | `VALIDATION_ERROR` | 400 | invalid params, query or body |
 | `INVALID_JSON` | 400 | malformed JSON body |
+| `INVALID_CREDENTIALS` | 401 | login failed (the same response whatever the reason) |
+| `UNAUTHENTICATED` | 401 | admin endpoint called without a valid session |
 | `NOT_FOUND` | 404 | unknown route, or the resource doesn't exist or isn't published |
 | `PAYLOAD_TOO_LARGE` | 413 | body over 100 kb |
 | `RATE_LIMITED` | 429 | too many requests (on routes that use the limiter) |
@@ -196,6 +198,36 @@ Query: `lang`. Returns only the public fields. Bank details, asset IDs and other
 }
 ```
 
+## Auth (Super Administrator)
+
+Sessions use the `hf.sid` cookie: HTTP-only, `SameSite=Lax`, `Secure` in production. The cookie lasts 8 hours from login, a fixed lifetime that activity doesn't extend. The client must send requests with `credentials: "include"`. **There is no registration endpoint.**
+
+### `POST /auth/login`
+
+Body:
+
+```json
+{ "email": "owner@example.org", "password": "…" }
+```
+
+- **200:** sets the session cookie, with a new session ID on every login.
+
+  ```json
+  { "data": { "id": "…", "email": "owner@example.org", "role": "super_admin", "lastLogin": "2026-11-30T10:00:00.000Z" } }
+  ```
+- **401 `INVALID_CREDENTIALS`:** unknown email, wrong password and disabled account all get the identical response.
+- **400 `VALIDATION_ERROR`:** malformed body.
+- **429 `RATE_LIMITED`:** more than 5 failed attempts per IP + email, or 20 failed attempts per IP, within 15 minutes. Successful logins don't count. Responses include `RateLimit` headers.
+
+### `POST /auth/logout`
+
+Destroys the session and clears the cookie. **204**, with or without a session.
+
+### `GET /auth/me` (requires admin)
+
+- **200:** the same `data` shape as login.
+- **401 `UNAUTHENTICATED`:** no session, or the session expired (8h), the account was disabled, or the password was reset after the session started.
+
 ---
 
-*Not yet implemented: admin endpoints (M3/M4), and form submissions for donations, volunteers and contact (M5).*
+*Not yet implemented: admin content management endpoints (M4), and form submissions for donations, volunteers and contact (M5).*

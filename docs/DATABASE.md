@@ -91,9 +91,41 @@ There's exactly one document. A `singleton: true` field with a unique index reje
 
 **Indexes:** `{ singleton: 1 }` unique.
 
+### `admins` (model `Admin`)
+
+| Field | Type | Notes |
+|---|---|---|
+| `email` | string | unique, stored lowercase |
+| `passwordHash` | string | bcrypt (cost 12). `select: false`, so it's only loaded when explicitly requested, and it's removed from JSON output. |
+| `role` | `super_admin` | |
+| `status` | `active` \| `disabled` | default `active` |
+| `lastLogin` | Date \| null | updated on each successful login |
+| `passwordChangedAt` | Date \| null | *Not in Blueprint §4.* Sessions created before this time are rejected, so a password reset signs out every session. |
+
+**Indexes:** `{ email: 1 }` unique. Created and reset only by `npm run seed:admin` (see README, "Admin recovery"). There is no registration endpoint.
+
+### `auditLogs` (model `AuditLog`)
+
+| Field | Type | Notes |
+|---|---|---|
+| `adminId` | ObjectId \| null | ref `Admin`; null for a failed login with an unknown email |
+| `action` | string | `auth.login.success`, `auth.login.failure`, `auth.logout`, `admin.created`, `admin.password.reset` |
+| `resource` | string | e.g. `admin` |
+| `resourceId` | string \| null | |
+| `timestamp` | Date | default now |
+| `metadata` | object | e.g. `{ ip, userAgent }`; login failures also record the attempted `email` and an internal `reason` (`unknown_email` / `wrong_password` / `disabled`). Passwords are never logged. |
+
+**Indexes:** `{ timestamp: -1 }` · `{ adminId: 1, timestamp: -1 }` · `{ action: 1, timestamp: -1 }`.
+
+Audit entries hold IP addresses and attempted emails, which counts as personal data. Their retention period should be agreed with the trustees alongside the other retention periods (Blueprint §4).
+
+### `sessions` (managed by connect-mongo)
+
+Admin sessions: `{ _id: sessionId, expires, session: { cookie, adminId, role, loginAt } }`. A TTL index on `expires` removes expired sessions automatically. Written to the database named in `MONGODB_URI`.
+
 ## Not yet implemented
 
-`admins` (M3), `auditLogs` (M3), `donations`, `volunteers`, `contacts`, `notifications` (M5), and `subscribers` and `payments` (v2). See Blueprint §4.
+`donations`, `volunteers`, `contacts`, `notifications` (M5), and `subscribers` and `payments` (v2). See Blueprint §4.
 
 ## Local placeholder data
 

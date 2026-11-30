@@ -32,12 +32,15 @@ export async function apiFetch<T>(path: string, options: ApiRequestOptions = {})
       ...init,
       headers: finalHeaders,
       body: json !== undefined ? JSON.stringify(json) : undefined,
-      credentials: 'include', // send the session cookie (admin auth in M3)
+      credentials: 'include', // send the admin session cookie
     })
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error
     throw new ApiError(0, 'NETWORK_ERROR', 'Network request failed')
   }
+
+  // 204 No Content (e.g. logout): nothing to unwrap.
+  if (response.status === 204) return undefined as T
 
   const body = await readJson(response)
 

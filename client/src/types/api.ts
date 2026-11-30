@@ -12,3 +12,10 @@ export interface HealthData {
   db: 'connected' | 'disconnected'
   uptime: number
 }
+
+export interface AdminUser {
+  id: string
+  email: string
+  role: 'super_admin'
+  lastLogin: string | null
+}

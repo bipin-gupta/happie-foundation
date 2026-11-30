@@ -7,6 +7,31 @@ const originList = z
   .transform((value) => value.split(',').map((origin) => origin.trim()).filter(Boolean))
   .pipe(z.array(z.url({ protocol: /^https?$/ })).min(1));
 
+/**
+ * Express "trust proxy": how many proxy hops (or which proxy IPs) to trust
+ * when reading the client IP from X-Forwarded-For.
+ * "false" (default) | a hop count like "1" | comma-separated IPs/subnets.
+ * "true" is rejected: it trusts any client-supplied header, so anyone could
+ * fake their IP and bypass rate limits.
+ */
+const trustProxy = z
+  .string()
+  .trim()
+  .default('false')
+  .transform((value, ctx): false | number | string[] => {
+    const lower = value.toLowerCase();
+    if (lower === 'false' || lower === '') return false;
+    if (/^\d+$/.test(value)) return Number(value);
+    if (lower === 'true') {
+      ctx.addIssue({
+        code: 'custom',
+        message: '"true" trusts any X-Forwarded-For header; use a hop count (e.g. 1) or proxy IPs',
+      });
+      return z.NEVER;
+    }
+    return value.split(',').map((part) => part.trim()).filter(Boolean);
+  });
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(8080),
@@ -15,6 +40,8 @@ const envSchema = z.object({
     .trim()
     .regex(/^mongodb(\+srv)?:\/\//, 'must start with mongodb:// or mongodb+srv://'),
   CLIENT_ORIGIN: originList,
+  SESSION_SECRET: z.string().min(32, 'must be at least 32 characters'),
+  TRUST_PROXY: trustProxy,
 });
 
 export interface Config {
@@ -23,6 +50,8 @@ export interface Config {
   readonly port: number;
   readonly mongodbUri: string;
   readonly clientOrigins: readonly string[];
+  readonly sessionSecret: string;
+  readonly trustProxy: false | number | readonly string[];
 }
 
 export class ConfigError extends Error {
@@ -55,6 +84,8 @@ export function loadConfig(source: NodeJS.ProcessEnv): Config {
     port: env.PORT,
     mongodbUri: env.MONGODB_URI,
     clientOrigins: Object.freeze(env.CLIENT_ORIGIN),
+    sessionSecret: env.SESSION_SECRET,
+    trustProxy: Array.isArray(env.TRUST_PROXY) ? Object.freeze(env.TRUST_PROXY) : env.TRUST_PROXY,
   });
 }
 

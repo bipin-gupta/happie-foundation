@@ -42,6 +42,7 @@ Run the server and client in two terminals; the client proxies `/api` to the ser
 - Server setup: `cd server && npm install && cp .env.example .env` (then fill in `.env`)
 - Server dev: `cd server && npm run dev` (tsx watch, loads `server/.env`, port 8080)
 - Server tests: `cd server && npm test` (`npm run test:watch` for watch mode; uses an in-memory MongoDB via mongodb-memory-server, no Atlas needed)
+- Create the Super Admin: `cd server && npm run seed:admin` (reads ADMIN_EMAIL/ADMIN_PASSWORD; `-- --reset` for recovery, see README)
 - Seed placeholder content (dev only): `cd server && npm run seed:content` (`-- --reset` deletes existing content first; refuses in production)
 - Server typecheck: `cd server && npm run typecheck`
 - Server build / start: `cd server && npm run build && npm start` (runs `dist/server.js`; env vars must already be set, `.env` isn't loaded)

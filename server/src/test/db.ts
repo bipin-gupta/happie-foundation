@@ -8,7 +8,10 @@ import { afterAll, afterEach, beforeAll, inject } from 'vitest';
  */
 export function useTestDb(): void {
   beforeAll(async () => {
-    await mongoose.connect(inject('mongoUri'), { dbName: `test-${randomUUID()}` });
+    // DB name goes in the URI (like MONGODB_URI in .env) so the session store,
+    // which uses the URI's default database, writes to the same database.
+    const uri = inject('mongoUri').replace(/\/?$/, `/test-${randomUUID()}`);
+    await mongoose.connect(uri);
     await Promise.all(mongoose.modelNames().map((name) => mongoose.model(name).init()));
   });
 

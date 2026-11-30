@@ -103,3 +103,13 @@ describe('security basics', () => {
     expect(blocked.headers['access-control-allow-origin']).toBeUndefined();
   });
 });
+
+describe('trust proxy', () => {
+  it('defaults to TRUST_PROXY from config (unset → false)', () => {
+    expect(createApp().get('trust proxy')).toBe(false);
+  });
+
+  it('can be overridden', () => {
+    expect(createApp({ trustProxy: 2 }).get('trust proxy')).toBe(2);
+  });
+});

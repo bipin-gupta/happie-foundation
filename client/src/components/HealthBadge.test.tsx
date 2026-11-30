@@ -6,7 +6,7 @@ describe('HealthBadge', () => {
   it('shows ok and the DB status when the API is healthy', async () => {
     render(<HealthBadge />)
     expect(await screen.findByText('API: ok · DB: connected')).toBeInTheDocument()
-    expect(fetch).toHaveBeenCalledWith('/api/v1/health', expect.anything())
+    expect(fetch).toHaveBeenCalledWith('/api/v1/health', expect.objectContaining({ credentials: 'include' }))
   })
 
   it('shows the DB as disconnected when the server reports it', async () => {

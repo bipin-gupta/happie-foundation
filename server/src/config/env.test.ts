@@ -4,6 +4,7 @@ import { ConfigError, loadConfig } from './env.js';
 const base = {
   MONGODB_URI: 'mongodb+srv://user:pass@cluster.example.net/happie',
   CLIENT_ORIGIN: 'http://localhost:5173',
+  SESSION_SECRET: 'x'.repeat(32),
 };
 
 describe('loadConfig', () => {
@@ -14,6 +15,8 @@ describe('loadConfig', () => {
       port: 8080,
       mongodbUri: base.MONGODB_URI,
       clientOrigins: ['http://localhost:5173'],
+      sessionSecret: 'x'.repeat(32),
+      trustProxy: false,
     });
   });
 
@@ -32,5 +35,26 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ ...base, MONGODB_URI: 'postgres://x' })).toThrow(/MONGODB_URI/);
     expect(() => loadConfig({ ...base, PORT: 'abc' })).toThrow(/PORT/);
     expect(() => loadConfig({ ...base, NODE_ENV: 'staging' })).toThrow(/NODE_ENV/);
+  });
+
+  it('requires a SESSION_SECRET of at least 32 characters', () => {
+    const { SESSION_SECRET: _omit, ...withoutSecret } = base;
+    expect(() => loadConfig(withoutSecret)).toThrow(/SESSION_SECRET: is required but not set/);
+    expect(() => loadConfig({ ...base, SESSION_SECRET: 'short' })).toThrow(/SESSION_SECRET/);
+  });
+
+  it.each([
+    [undefined, false],
+    ['false', false],
+    ['1', 1],
+    ['2', 2],
+    ['loopback', ['loopback']],
+    ['10.0.0.1, 10.0.0.0/8', ['10.0.0.1', '10.0.0.0/8']],
+  ])('parses TRUST_PROXY=%j', (value, expected) => {
+    expect(loadConfig({ ...base, TRUST_PROXY: value }).trustProxy).toEqual(expected);
+  });
+
+  it('rejects TRUST_PROXY=true because it allows IP spoofing', () => {
+    expect(() => loadConfig({ ...base, TRUST_PROXY: 'true' })).toThrow(/TRUST_PROXY/);
   });
 });

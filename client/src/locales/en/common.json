@@ -96,7 +96,21 @@
       "email": "Email",
       "password": "Password",
       "submit": "Sign in",
-      "notAvailable": "Sign-in is not available yet."
+      "submitting": "Signing in…",
+      "errors": {
+        "emailRequired": "Enter your email address.",
+        "emailInvalid": "Enter a valid email address.",
+        "passwordRequired": "Enter your password.",
+        "invalidCredentials": "Email or password is incorrect.",
+        "tooManyAttempts": "Too many sign-in attempts. Please wait 15 minutes and try again.",
+        "unavailable": "We can't reach the server right now. Please try again shortly.",
+        "generic": "Something went wrong. Please try again."
+      }
+    },
+    "signedInAs": "Signed in as {{email}}",
+    "logout": "Log out",
+    "auth": {
+      "checking": "Checking your session…"
     }
   },
   "health": {
