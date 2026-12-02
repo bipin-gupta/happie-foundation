@@ -24,9 +24,23 @@ export default defineConfig(({ mode }) => {
       },
     },
     test: {
-      environment: 'jsdom',
-      setupFiles: ['./src/test/setup.ts'],
-      include: ['src/**/*.test.{ts,tsx}'],
+      // Two projects: the React app (browser-like DOM) and the Vercel
+      // functions in api/ (plain Node, no DOM setup).
+      projects: [
+        {
+          extends: true,
+          test: {
+            name: 'app',
+            environment: 'jsdom',
+            setupFiles: ['./src/test/setup.ts'],
+            include: ['src/**/*.test.{ts,tsx}'],
+          },
+        },
+        {
+          extends: true,
+          test: { name: 'api', environment: 'node', include: ['api/**/*.test.ts'] },
+        },
+      ],
     },
   }
 })

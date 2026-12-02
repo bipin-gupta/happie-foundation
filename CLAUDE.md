@@ -52,3 +52,4 @@ Run the server and client in two terminals; the client proxies `/api` to the ser
 - Client tests: `cd client && npm test` (`npm run test:watch` for watch mode; fetch is mocked)
 - Client typecheck / lint: `cd client && npm run typecheck` / `npm run lint` (oxlint)
 - Client build / preview: `cd client && npm run build && npm run preview`
+- Link-preview (Open Graph) check, no JavaScript: `node client/scripts/check-og.mjs <site-url> <event-slug>`

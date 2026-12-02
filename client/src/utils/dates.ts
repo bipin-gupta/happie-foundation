@@ -1,5 +1,8 @@
 const IST = 'Asia/Kolkata'
 
+/** Intl locale per UI language (Indian conventions). */
+export const DATE_LOCALES = { en: 'en-IN', hi: 'hi-IN', mr: 'mr-IN' } as const
+
 /** ISO string → value for <input type="datetime-local"> in the browser's local time. */
 export function isoToLocalInput(iso: string | null | undefined): string {
   if (!iso) return ''

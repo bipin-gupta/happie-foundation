@@ -32,6 +32,13 @@ const trustProxy = z
     return value.split(',').map((part) => part.trim()).filter(Boolean);
   });
 
+/** Optional variable where an empty value (e.g. `CLOUDINARY_API_KEY=` in .env) means "not set". */
+const optionalNonEmpty = z
+  .string()
+  .trim()
+  .optional()
+  .transform((value) => (value ? value : undefined));
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(8080),
@@ -42,9 +49,9 @@ const envSchema = z.object({
   CLIENT_ORIGIN: originList,
   SESSION_SECRET: z.string().min(32, 'must be at least 32 characters'),
   TRUST_PROXY: trustProxy,
-  CLOUDINARY_CLOUD_NAME: z.string().trim().min(1).optional(),
-  CLOUDINARY_API_KEY: z.string().trim().min(1).optional(),
-  CLOUDINARY_API_SECRET: z.string().trim().min(1).optional(),
+  CLOUDINARY_CLOUD_NAME: optionalNonEmpty,
+  CLOUDINARY_API_KEY: optionalNonEmpty,
+  CLOUDINARY_API_SECRET: optionalNonEmpty,
 }).superRefine((env, ctx) => {
   // Cloudinary is optional in development (uploads return 503) but required in production.
   const keys = ['CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET'] as const;

@@ -63,6 +63,12 @@ describe('loadConfig', () => {
     ).toEqual({ cloudName: 'c', apiKey: 'k', apiSecret: 's' });
   });
 
+  it('treats empty Cloudinary values (as in .env.example) as not set', () => {
+    const empty = { CLOUDINARY_CLOUD_NAME: '', CLOUDINARY_API_KEY: '', CLOUDINARY_API_SECRET: '  ' };
+    expect(loadConfig({ ...base, ...empty }).cloudinary).toBeNull();
+    expect(() => loadConfig({ ...base, ...empty, NODE_ENV: 'production' })).toThrow(/is required in production/);
+  });
+
   it('requires Cloudinary in production', () => {
     expect(() => loadConfig({ ...base, NODE_ENV: 'production' })).toThrow(/CLOUDINARY_CLOUD_NAME: is required in production/);
   });

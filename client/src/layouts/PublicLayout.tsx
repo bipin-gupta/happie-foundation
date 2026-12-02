@@ -1,10 +1,21 @@
+import { useEffect } from 'react'
 import { Outlet } from 'react-router'
+import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Header } from '../components/Header'
 import { Footer } from '../components/Footer'
+import { publicKeys } from '../services/publicApi'
 
 export function PublicLayout() {
   const { t } = useTranslation()
+  const queryClient = useQueryClient()
+
+  // Entering the public site (e.g. "View site" from admin) marks cached public
+  // data stale, so changes just made in admin show immediately.
+  useEffect(() => {
+    void queryClient.invalidateQueries({ queryKey: publicKeys.all })
+  }, [queryClient])
+
   return (
     <div className="flex min-h-dvh flex-col">
       <a

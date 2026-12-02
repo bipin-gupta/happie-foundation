@@ -8,7 +8,7 @@ const ROUTES: Array<[path: string, heading: string]> = [
   ['/', 'Welcome to Happie Foundation'],
   ['/about', 'About us'],
   ['/events', 'Events'],
-  ['/events/annual-meetup', 'Event details'],
+  ['/events/annual-meetup', 'Event not available'], // default mock: API says 404
   ['/donate', 'Donate'],
   ['/volunteer', 'Volunteer'],
   ['/gallery', 'Gallery'],
@@ -24,9 +24,11 @@ describe('routes', () => {
     expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument()
   })
 
-  it('passes the slug to the event detail page', async () => {
+  it('requests the event named in the URL', async () => {
     renderRoute('/events/annual-meetup')
-    expect(await screen.findByText(/annual-meetup/)).toBeInTheDocument()
+    await screen.findByRole('heading', { name: 'Event not available' })
+    const urls = vi.mocked(fetch).mock.calls.map(([input]) => String(input))
+    expect(urls).toContain('/api/v1/events/annual-meetup?lang=en')
   })
 
   it('wraps public pages in the public layout and admin pages in the admin layout', async () => {

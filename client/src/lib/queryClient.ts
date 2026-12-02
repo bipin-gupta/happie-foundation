@@ -11,9 +11,14 @@ function onError(error: unknown) {
 }
 
 export function createQueryClient(): QueryClient {
-  return new QueryClient({
+  const client: QueryClient = new QueryClient({
     queryCache: new QueryCache({ onError }),
-    mutationCache: new MutationCache({ onError }),
+    mutationCache: new MutationCache({
+      onError,
+      // Any successful admin change may alter what the public site shows,
+      // so mark every public query stale. (Cheap: only active ones refetch.)
+      onSuccess: () => client.invalidateQueries({ queryKey: ['public'] }),
+    }),
     defaultOptions: {
       queries: {
         staleTime: 30_000,
@@ -24,4 +29,5 @@ export function createQueryClient(): QueryClient {
       },
     },
   })
+  return client
 }
